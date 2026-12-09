@@ -9,6 +9,32 @@ Untuk menaikkan versi di masa depan, cukup ubah `<VersionPrefix>` di [Directory.
 
 ---
 
+## [v0.2.1] — 2026-12-09
+### Added
+- **Airborne MCP Heading Sync (`AutoSyncMcpHeading` — PMDG 737 & PMDG 777):**
+  - Continuously keeps the MCP Heading bug (or Track bug when PMDG 777 MCP is in `TRK` mode) synchronized to the aircraft's live stabilized heading while airborne and tracking lateral navigation (`LNAV`, `VOR/LOC`, or `APP`).
+  - Detects turns via live bank angle (`> 2.5°`) and yaw rate (`> 0.6°/s`), waits until wings are level and heading has stabilized for 2.2 seconds after every turn, and updates MCP HDG smoothly with a `±3°` anti-jitter deadband.
+  - Immediately backs off whenever `HDG SEL` / `HDG HOLD` is active, below 450 ft AGL on departure, below 600 ft AGL on final approach, or during Takeoff / Smart Landing / Go-Around.
+- **Comprehensive Crash-Safe Diagnostic Logging & Single-Instance Guard:**
+  - Added global WPF/CLR exception hooks (`DispatcherUnhandledException`, `AppDomain.UnhandledException`, `TaskScheduler.UnobservedTaskException`) in `App.xaml.cs` with synchronous log flushing and dedicated `logs\crash_*.txt` dumps containing full exception chains plus live flight/MCP/PMDG/CDU telemetry snapshots.
+  - Added single-instance mutex protection to prevent conflicting dual AVIONEX processes from sharing the same WebView2 profile and SimConnect stream.
+  - Added millisecond timestamps (`HH:mm:ss.fff`), startup system header, decoded `SIMCONNECT_EXCEPTION` names with `SendID`/`Index`, `TelemetryUpdated` slow-frame `[PERF WARN]` watchdog, Facility Data timeout/error diagnostics, and clean shutdown log flushing.
+
+### Fixed
+- **MSFS 2020 Approach Freeze Eliminated (`TryResolveTargetRunway` & SimConnect Lock Decoupling):**
+  - Cached SimBrief destination runway NavData lookups and moved GPS/OFP SQLite queries off the SimConnect receive thread so Approach telemetry above 25 NM from destination no longer triggers 60–120 Hz synchronous SQLite reads.
+  - Decoupled `TelemetryUpdated` event dispatch from `_simConnectLock` on both `Pmdg777MsfsAdapter` and `Pmdg737MsfsAdapter` so cockpit switch commands and SimConnect receives can never starve each other.
+- **PMDG 777 Duplicate SimConnect Event ID (`exception code: 9` / `AUTOPILOT_OFF`):**
+  - Fixed duplicate `SimEventId` value `132` shared by `GearSet` and `AutopilotOff` (`AutopilotOff` now uses unique ID `133`), eliminating `SIMCONNECT_EXCEPTION_EVENT_ID_DUPLICATE` on connect and preventing `GEAR_SET(0)` from firing during 500 ft Smart Landing AP disconnect.
+- **PMDG 777 & 737 EFIS BARO Minimums Exact Accuracy (Manual UI Value):**
+  - Replaced fixed-duration LVar micro-pulses (which could oscillate and stop off-target, e.g., `303 ft` when `280 ft` was entered, or stop ±5 ft off) with a 3-stage precision dialer: coarse LVar slew down to `< 45 ft`, deterministic 1-ft SDK wheel / `ROTOR_BRAKE` / click stepping down to exact `±0–1 ft`, and adaptive binary-shrinking LVar fallback.
+- **PMDG CDU Broadcast Diagnostics (`NEEDS SDK CONFIG`):**
+  - Improved `CduPreflightProgrammer` error diagnostics to distinguish between genuinely Cold & Dark aircraft vs. powered aircraft missing `EnableCDUBroadcast.1=1` in `777_Options.ini` / `737_Options.ini`, and added a proactive startup/connect warning toast + detailed INI flag breakdown (`Data/CDU0/CDU1`).
+- **Manual Phase Trigger Double-Run & UI Bridge Null-Safety:**
+  - Prevented `TriggerFlowManuallyAsync` (e.g., clicking **Descent**) from running the same flow and checklist twice back-to-back, updated stale Smart Landing MCP ALT log wording, and added local adapter null-guards across async UI bridge handlers.
+
+---
+
 ## [v0.2.0] — 2026-12-08
 ### Added
 - **Automatic Background Self-Updater (App-Only Patch + Very Silent Install):**
