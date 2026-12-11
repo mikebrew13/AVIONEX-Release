@@ -60,7 +60,7 @@
 - Runs completely **offline** with no API keys or internet connection required:
   - **Zan** (*Male FO — Indonesian / English*) & **Citra** (*Female FO — Indonesian / English*)
   - **Alex** (*Male FO — Full English*) & **Sarah** (*Female FO — Full English*)
-- Includes **bilingual Cabin Crew PA** (Indonesian & English) and natural English pronunciation for aviation acronyms (`QNH`, `IRS`, `ADIRU`, `APU`, `MCP`, `FMC`, `CDU`, `ILS`, `VREF`, `TCAS`, `TO/GA`, etc.).
+- Includes natural English pronunciation for aviation acronyms (`QNH`, `IRS`, `ADIRU`, `APU`, `MCP`, `FMC`, `CDU`, `ILS`, `VREF`, `TCAS`, `TO/GA`, etc.).
 
 ### 7. User Experience & Automatic Self-Updater
 - **Automatic Background Self-Updater**: Silently checks GitHub Releases for updates, downloads lightweight **App-Only Patch** packages with **SHA-256** integrity verification, and installs cleanly without interrupting an active flight.
