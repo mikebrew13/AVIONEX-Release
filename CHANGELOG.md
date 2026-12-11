@@ -9,6 +9,67 @@ Untuk menaikkan versi di masa depan, cukup ubah `<VersionPrefix>` di [Directory.
 
 ---
 
+## [v0.3.0] — 2026-12-11
+### Added
+- **Asobo Cessna 172 Skyhawk Support (G1000 & Classic — MSFS 2020 & MSFS 2024):**
+  - Automatic aircraft detection and dedicated pure SimConnect driver (no `Options.ini` setup required) with modular multi-aircraft telemetry architecture.
+  - Separated **Preflight** and **Start Engine** flows (Avionics Bus 1 & 2, Fuel Selector BOTH, Aux Fuel Pump, Pitot Heat, Cabin PWR 12V, Takeoff Trim, exterior lights) plus **Auto-Taxi** with **180° Stand Swing-Out** (**Auto / Left / Right**) via the Interactive Taxi Planner.
+  - **Auto Orbit Left / Right** at present position (standalone VFR or mid-circuit spacing with one-click resume) and Full-English neural voice support (**Alex** & **Sarah**).
+- **Dedicated Auto Circuit Pattern Page & Engine (Cessna 172):**
+  - Full VFR traffic pattern automation (Arm during taxi → auto-engage on runway Line-Up → Upwind → Crosswind → Downwind → Base → Final → smooth centerline landing) supporting **Low Pass**, **Touch & Go**, **Stop & Go**, **Full Stop**, and **Go Around** (manual UI button + automatic short-final safety guard).
+  - Live top-down SVG traffic pattern visualizer, automatic current airport detection, Manual Circuit Altitude (**AGL / MSL**), Manual Circuit Speed (`65–115 kt`), live **Extend Upwind / Downwind**, **Turn Crosswind**, **Base for Final**, and instant pilot override.
+  - Automatic aircraft-specific UI isolation: **Auto Circuit** is enabled exclusively for Cessna 172 and disabled for Boeing 737/777 (and vice versa).
+- **Boeing FCOM Crew Role Presets, PM Verbal Commands & Bilingual Crew Flow Guide:**
+  - Added one-click **Crew Role** presets directly on the Flight Deck: **I am PF (AI = PM)**, **I am PM (AI = PF)**, and **Full AI (PF + PM)**, plus automatic **Custom** detection while keeping every individual flow customizable in a reorganized Settings drawer.
+  - Added **16 Pilot Flying verbal commands** (`Flaps`, `Gear Up/Down`, `Baro STD/QNH`, `10,000 ft`, `After Landing`, `Shutdown`) in **I am PM** mode so the AI PF calls out commands for you to execute as Pilot Monitoring.
+  - Added an interactive in-app bilingual (**ID / EN**) **Crew Flow Guide** modal (and [CREW_FLOW_GUIDE.md](CREW_FLOW_GUIDE.md)) detailing PF vs PM responsibilities for Boeing 737 and Boeing 777.
+- **PMDG Boeing 777 Electronic Checklist (ECL) Alignment & Upgraded Offline Voice Pack (1,699 Clips):**
+  - Aligned all Boeing 777 (`77W` & `77F`) checklists 100% to the real **PMDG 777 Electronic Checklist (ECL)** sequence and removed leftover 737-only procedures (including `ADIRU ON`, `TAC ON`, and `GEAR UP` checklist handling).
+  - Added native 777, C172, and PM verbal command callouts and upgraded English aviation acronym pronunciation (`QNH`, `IRS`, `ADIRU`, `APU`, `MCP`, `FMC`, `CDU`, `ILS`, `RTO`, `TA-RA`, `VREF`, `V1/VR/V2`, `LNAV/VNAV`, `TCAS`, `EFIS`, `EICAS`, `TO/GA`) across **Zan & Citra** (ElevenLabs `eleven_v4_turbo`) and **Alex & Sarah** (Microsoft Neural TTS).
+- **Boeing 737 & 777 Cabin Signs (`NO PORTABLE DEVICES` vs `NO SMOKING`) Auto-Detection:**
+  - Reads PMDG cockpit equipment LVars in real time (`L:NoSmokeNoElectronics` on 737, `L:NoSmokeElectronics` on 777) to distinguish modern **NO PORTABLE DEVICES** panels from classic **NO SMOKING** panels.
+  - Automatically sets **NO PORTABLE DEVICES** `ON` on the ground, `OFF` climbing past 10,000 ft, and `ON` again descending below 10,000 ft — while keeping classic **NO SMOKING** switches continuously `ON` throughout the flight.
+- **Boeing 737 & 777 Automated Flight Control Check:**
+  - Smooth full-deflection **Elevator, Aileron & Rudder** check executed automatically after pushback comes to a stop and before the **Before Taxi Checklist** across all Boeing SOP presets (`738`, `77W`, `77F`).
+- **Boeing 737 & 777 Airborne MCP Altitude Intervention (`ALT INTV` / Altitude Push):**
+  - Automatically presses `ALT INTV` (PMDG 737) / Altitude Knob Push (PMDG 777) whenever the Copilot changes MCP Altitude in flight so VNAV climbs and descents execute immediately.
+- **Boeing 737 & 777 After Landing EFIS Minimums Reset (`MINS RST`):**
+  - Automatically resets/blanks Captain & FO EFIS BARO/RADIO Minimums displays during **After Landing Flow** across all Boeing SOP presets (`738`, `77W`, `77F`).
+- **Developer Support / Donation Modal (Ko-fi + Indonesia QRIS):**
+  - Added a **Support** button in the footer and **Settings → Support Development** with an offline **Ko-fi QR code** + direct checkout link (`https://ko-fi.com/mikhawardhana`) and a static **QRIS** tab for Indonesia payments.
+- **Full English Flight Status UI:**
+  - Standardized all live flight phase badges, status banners, Mini-HUD lines, and dialogs to clean aviation English (while keeping Indonesian/English offline FO voices).
+
+### Fixed
+- **Boeing 737 & 777 Pressurization Altitude (`FLT ALT` / `LAND ALT`):**
+  - PMDG 737 now reliably sets Cruise (`FLT ALT`, 500 ft detents) and Landing (`LAND ALT`, 50 ft detents) altitudes from live FMC or SimBrief OFP during Preflight / Before Start with closed-loop readback verification (skipping bogus fallback values when no flight plan is loaded).
+  - PMDG 777 now verifies both Outflow Valves `AUTO` and `LANDING ALT` knob pushed (`AUTO`) instead of attempting 737 manual dialing.
+- **Boeing 737 & 777 TOD Descent Staging & Approach Flaps Schedule:**
+  - Preserved automatic Stage 1 TOD MCP Altitude descent staging (`FL350 → FL130`) even if the **Descent** flow is triggered manually early during Cruise before reaching 12 NM to TOD.
+  - Raised the Approach auto-flaps ceiling to `9,500 ft AGL` with weight-aware 777 maneuvering speeds so **Flaps 1** deploys reliably below UP speed, prevented premature Gear Down / Flaps 20 before Localizer capture, widened the Flaps 25 (`≤ 2,200 ft`) → Flaps 30 (`≤ 1,700 ft`) progression window, and added closed-loop PMDG 777 flap lever readback verification.
+- **Auto-Taxi Route Computation & Stand Selection (`TaxiRoutePlanner` / `TaxiPlannerModal`):**
+  - Fixed parking connector (`PathType == 3`) graph edges that could produce cross-runway shortcut routes, added curved Y-fork runway intersection branch detection, and allowed clicking & routing to any parking stand (including smaller/unlinked stands) on both the map and stand list.
+
+---
+
+## [v0.2.3] — 2026-12-10
+### Added / Fixed
+- **Boeing 737 & 777 Logo Light Full-Flight Lifecycle (`preflight` → `10,000 ft` → `parking stand`):**
+  - Automatically turns **Logo Light ON** during **Preflight** and keeps it illuminated through Taxi, Takeoff, and Climb until passing **10,000 ft** (`climb_10k` turns Logo Light **OFF**).
+  - Automatically turns **Logo Light ON** again when descending below **10,000 ft** (`descent_10k`), keeping it ON through Landing and Taxi-In until arriving at the **Parking Stand** (`shutdown` turns Logo Light **OFF**).
+- **Boeing 737 & 777 After Landing Flight Directors OFF:**
+  - Added `SET_MCP_FLIGHT_DIRECTORS` flow action in `FlowActionDispatcher` and added **Flight Directors (Captain & FO) OFF** to the `after_landing` flow across all Boeing SOP presets (`738`, `77W`, `77F`).
+
+---
+
+## [v0.2.2] — 2026-12-10
+### Fixed
+- **Automatic Background Updater (`HTTP 403` Rate-Limit Fix):**
+  - Switched `AppUpdateService.CheckForUpdateAsync` to resolve the latest release directly through GitHub's zero-rate-limit Web Releases redirect (`/releases/latest` → `/releases/tag/<ver>`) and `/releases/expanded_assets/<ver>` endpoint as the primary path, eliminating `Update server returned HTTP 403.` errors caused by unauthenticated `api.github.com` 60 req/hr IP rate limits on shared ISP / CGNAT connections.
+  - Preserved full SHA-256 checksum verification, lightweight App-Only Patch ZIP preference, `[FULL-UPDATE]` fallback detection, and automatic secondary fallback to the GitHub REST API with clear human-readable status messages.
+
+---
+
 ## [v0.2.1] — 2026-12-09
 ### Added
 - **Airborne MCP Heading Sync (`AutoSyncMcpHeading` — PMDG 737 & PMDG 777):**
