@@ -9,6 +9,27 @@ Untuk menaikkan versi di masa depan, cukup ubah `<VersionPrefix>` di [Directory.
 
 ---
 
+## [v0.3.3] — 2026-12-12
+### Fixed
+- **Boeing 737 & Boeing 777 Approach Flaps & MCP Speed Deceleration Schedule (Prevents High-Speed Unstable Go-Arounds):**
+  - Fixed a deadlock where the aircraft captured the ILS/Glideslope or descended in `MCP SPD` mode at ~210 kt with Flaps 1 and Copilot waited for IAS ≤ 200 kt / ≤ 185 kt without ever dialing MCP Speed down — leaving the aircraft at 210 kt / Flaps 1 all the way to 500 ft and triggering Auto Go-Around.
+  - Copilot now proactively steps MCP Speed down across every flap stage (never dialing faster than a slower speed already selected by the Captain):
+    - **Boeing 737:** Flaps 1 (`~VREF+50` / ~187 kt) → Flaps 5 (`~VREF+35` / ~172 kt, placard VFE 250 kt) → Gear Down & Flaps 15 (`VREF+20`, placard VFE 200 kt) → Flaps 25 (`VREF+12`, VFE 190 kt) → Landing Flaps 30/40 (`VREF+5` / VAPP).
+    - **Boeing 777:** Flaps 1 (`~VREF+55`) → Flaps 5 (`~VREF+38`) → Flaps 15 (`~VREF+25`) → Gear Down & Flaps 20 (`VREF+20`, VFE 195 kt) → Flaps 25 (`VREF+10`) → Landing Flaps 30 (`VREF+5` / VAPP).
+  - Added a **Fast-Approach Early Gear & Speed Decel Safety Net** below 2,400 ft AGL: if IAS is still above the Flaps 15/20 placard speed (> 195 kt), Copilot immediately drops Landing Gear (huge drag) and dials MCP Speed to `VREF+20` so IAS safely decelerates below placard limits before deploying Flaps 15/20.
+  - Added **Pilot Monitoring Preset PF MCP Speed Step-Down**: when the user flies as PM (`AutoFlapsExtendApproach = OFF`, `AutoSmartLanding = ON`), AVIONEX as PF now actively steps MCP Speed down through every approach stage.
+  - Hardened PMDG 737 `SetMcpSpeedAsync` with double-check `SPD INTV` retry whenever the MCP IAS window stays blank in VNAV.
+- **Stabilized Approach 500 ft & 1,000 ft Callout Accuracy:**
+  - Verified landing flaps configuration (`≥ Flaps 25`), gear down & locked, sink rate, and airspeed (`≤ VREF + tolerance`) at both 1,000 ft and 500 ft gates so Copilot never falsely announces `"Five hundred, stabilized."` during an unstabilized high-speed approach.
+- **Auto-Taxi Arrival Vacate Selection, Remote Gate Pre-Planning & Stable Gate Lock:**
+  - Upgraded `TaxiRoutePlanner.PlanArrivalRouteToGate` with speed-aware rollout braking distance, forward-rolling occupied-runway weights, and same-side vacate preference (+runway-crossing avoidance penalty) so arriving aircraft roll directly to a clean exit on the **gate's side** instead of vacating onto the opposite side and looping back across the runway.
+  - Enabled **Remote / Airborne Taxi-In Planning**: opening the Taxi Map during Cruise, Descent, or Approach automatically loads the destination airport, frames the map tightly on the airport, lets you select an expected landing runway + gate + ATC taxiways with a live vacate preview, and saves your Arrival Plan (`Save Arrival Plan → Gate`) so it stays ready upon landing.
+  - Fixed selected Arrival Gate resetting or jumping: removed modal-reopen gate wiping and replaced 5 Hz live-ownship gate-list re-sorting with static map-load/alphanumeric sorting so your chosen gate stays locked.
+- **Prevented Premature Shutdown Flow at Runway Crossing Hold Short:**
+  - `AfterLanding` no longer triggers **Shutdown Flow** whenever Auto-Taxi is active (e.g., when Auto-Taxi sets the Parking Brake at a runway crossing Hold Short) or during manual taxi when Parking Brake is set near a runway or outside a parking gate while engines are still running.
+
+---
+
 ## [v0.3.2] — 2026-12-12
 ### Fixed
 - **VNAV Path Monitoring & FMC `DRAG REQUIRED` Speedbrake Control (PMDG 737 & PMDG 777):**
