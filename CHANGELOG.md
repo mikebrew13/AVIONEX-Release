@@ -9,6 +9,19 @@ Untuk menaikkan versi di masa depan, cukup ubah `<VersionPrefix>` di [Directory.
 
 ---
 
+## [v0.3.1] — 2026-12-12
+### Fixed
+- **Live PFD/MFD Target Speed Reading & Speedbrake Guard (PMDG 737 & PMDG 777):**
+  - Added `PfdTargetSpeedResolver` and SimConnect live target speed telemetry (`AIRSPEED MACH`, `AUTOPILOT AIRSPEED HOLD VAR`, `AUTOPILOT MACH HOLD VAR`, `AUTOPILOT MACH HOLD`) plus live FMC CDU `DES` (`TGT SPD`) and `LEGS` speed constraint parsing so AVIONEX reads the aircraft's actual PFD/MFD target speed even when the MCP speed window is blanked in VNAV.
+  - Prevented both FMC `DRAG REQUIRED` speedbrake automation and Smart Landing speed control from deploying Speedbrake when IAS is already slower than or near the PFD/MFD target speed (removed the hardcoded `210 kt` fallback during VNAV).
+  - Speedbrake now retracts immediately once IAS slows down to the PFD/MFD target speed (`+2–3 kt`), even if `DRAG REQUIRED` remains displayed in the CDU scratchpad.
+- **EFIS Minimums `RADIO (RA)` vs `BARO` Distinction (PMDG 737 & PMDG 777):**
+  - Added an inline **`BARO` / `RA`** mode selector directly beside the **Mins (ft)** input in the UI (`50–15,000 ft` for BARO DA/MDA MSL; `10–1,000 ft` for RADIO RA/DH AGL).
+  - Updated both PMDG 737 and PMDG 777 adapters to switch Captain & FO EFIS `MINS REF` selectors cleanly between **`BARO`** and **`RADIO`** (with `ROTOR_BRAKE` fallback on 777) and dial/read back `EFIS_BaroMinimums` vs `EFIS_RadioMinimums` independently, plus added automatic LVar slew polarity self-verification & faster coarse slew on PMDG 777 so dialing down to low minimums (e.g. `104 ft`) converges accurately without stalling.
+  - Updated **Approach Minimums Callout (`"Minimum, landing."`)** to strictly compare **Radio Altitude (`RA`)** in `RADIO` mode (whether selected in the UI or physically flipped on the cockpit EFIS) vs **Indicated Barometric Altitude (`ALT`)** in `BARO` mode, and added `ROTOR_BRAKE` fallback to PMDG 777 After Landing `MINS RST`.
+
+---
+
 ## [v0.3.0] — 2026-12-11
 ### Added
 - **Asobo Cessna 172 Skyhawk Support (G1000 & Classic — MSFS 2020 & MSFS 2024):**
