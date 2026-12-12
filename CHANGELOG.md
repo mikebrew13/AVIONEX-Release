@@ -9,6 +9,26 @@ Untuk menaikkan versi di masa depan, cukup ubah `<VersionPrefix>` di [Directory.
 
 ---
 
+## [v0.3.2] — 2026-12-12
+### Fixed
+- **VNAV Path Monitoring & FMC `DRAG REQUIRED` Speedbrake Control (PMDG 737 & PMDG 777):**
+  - Added live VNAV Vertical Path Deviation (`VERT DEV`: `HI`/`LO`/`+`/`-`/`ON PATH`) parsing from PMDG CDU `DES` & `PROG` pages (`PfdTargetSpeedResolver.TryParseCduVnavVertDevFt`) and automatic non-intrusive switching of the monitored FO CDU to `VNAV DES` during Descent so both live `TGT SPD` and `VERT DEV` are continuously available.
+  - Speedbrake now deploys when **HIGH on VNAV Path** (`≥ +450 ft`, or `≥ +250 ft` with `DRAG REQUIRED`) provided IAS is not >5 kt below target speed, as well as on high-speed `DRAG REQUIRED` alerts (e.g., `≥ 295 kt` above 10,500 ft or `≥ 255 kt` below 10,500 ft) even before `VNAV DES` is opened — fixing flights where `DRAG REQUIRED` at 332+ kt was skipped while `AUTOPILOT AIRSPEED HOLD VAR` was blank in VNAV.
+  - Retracts Speedbrake cleanly once back **ON PATH** (`≤ +100 ft`) and speed is controlled, or immediately if IAS drops `> 6 kt` below target speed.
+- **Auto-Taxi Route Planner — 100% Clickable & Manually Enterable Taxiways:**
+  - Made **every** non-runway taxiway segment clickable on the map — including **unnamed MSFS scenery taxiways** (via clickable `@node` map via-points with amber `VIA` pins routed directly by `TaxiRoutePlanner`), plus inferred names on unnamed bridge segments and included named apron/parking lanes.
+  - Added `pointerEvents="none"` to runway pavement, runway centerlines, and planned route overlays so taxiways underneath can never be blocked from clicks.
+  - Fixed manual ATC taxiway input to preserve hyphenated names (`N-1`, `A-2`, `T-12`), added normalized fuzzy & prefix-family matching (`N1` ↔ `N-1` / `TWY N1`, `NP` → `NP1`/`NP2`), live chip filtering, and clear visual feedback for scenery-unmatched tokens.
+- **PMDG 737 Center Fuel Tank Protection (Ground & In-Flight Cruise):**
+  - Reads live Center Tank fuel quantity directly from MSFS SimConnect (`FUEL TANK CENTER QUANTITY` gallons → lbs) plus PMDG `FUEL_annunLOWPRESS_Ctr` lights so an empty Center Tank (`< 1,000 lbs`) never activates Center Fuel Pumps on the ground (and forces them OFF if accidentally left ON).
+  - Continuously monitors Center Tank fuel during Climb, Cruise, and Descent on Boeing 737 and automatically switches BOTH Center Fuel Pumps **OFF** once the Center Tank empties (`≤ 150 lbs` or sustained dual `LOW PRESSURE`).
+- **PMDG 737 Automatic Lower DU Blank After Before Taxi Checklist:**
+  - Automatically turns OFF / blanks the Boeing 737 Lower DU (`ENG → SYS → SYS` homing sequence) once both engines are stabilized and the **Before Taxi Checklist** completes.
+- **PMDG 777 EFIS Minimums Down-Slew Reliability:**
+  - Extended Stage C LVar adaptive pulse duration past PMDG's 10 Hz update window when dialing down so low minimums converge reliably to ±1 ft.
+
+---
+
 ## [v0.3.1] — 2026-12-12
 ### Fixed
 - **Live PFD/MFD Target Speed Reading & Speedbrake Guard (PMDG 737 & PMDG 777):**
